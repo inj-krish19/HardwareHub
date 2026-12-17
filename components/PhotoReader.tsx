@@ -24,6 +24,7 @@ export default function PhotoReader({ onUse, disabled }: { onUse: (text: string)
     const [text, setText] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
+    const [showNotice, setShowNotice] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
 
     // Drop the thumbnail from memory whenever it changes or the component goes away.
@@ -77,7 +78,7 @@ export default function PhotoReader({ onUse, disabled }: { onUse: (text: string)
             <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={onPick} className="hidden" aria-label="Choose a photo" />
             <button
                 type="button"
-                onClick={() => fileInput.current?.click()}
+                onClick={() => setShowNotice(true)}
                 disabled={disabled}
                 aria-label="Read text from a photo"
                 title="Read text from a photo of an error screen"
@@ -85,6 +86,44 @@ export default function PhotoReader({ onUse, disabled }: { onUse: (text: string)
             >
                 <FiCamera size={16} />
             </button>
+
+            {showNotice && (
+                <div
+                    className="absolute inset-0 z-30 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="photo-reader-notice"
+                    onClick={() => setShowNotice(false)}
+                >
+                    <div
+                        className="w-full max-w-[300px] rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400">
+                            <FiCamera size={20} />
+                        </div>
+
+                        <h3
+                            id="photo-reader-notice"
+                            className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+                        >
+                            Photo Reader
+                        </h3>
+
+                        <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                            Photo Reader is currently in development. This feature will be available in a future update.
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={() => setShowNotice(false)}
+                            className="mt-4 w-full rounded-lg bg-sky-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-sky-500 cursor-pointer"
+                        >
+                            Got it
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {phase !== "closed" && (
                 <div role="dialog" aria-modal="true" aria-label="Read text from a photo" className="absolute inset-0 z-20 flex flex-col bg-white dark:bg-slate-900">
